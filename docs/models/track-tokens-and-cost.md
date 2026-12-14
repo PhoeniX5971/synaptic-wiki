@@ -101,7 +101,7 @@ Where a price table plugs in:
 - `Budget(max_cost=..., prices=prices)` caps what an agent run may spend. See
   [Limit and retry a run](../agents/limit-and-retry-a-run.md).
 - `synaptic.persist("runs.db", prices=prices)` stores `cost` on every recorded model
-  response. See [Record runs](../operations/record-runs.md).
+  response. See [Persistence](../operations/record-runs.md).
 - `prices.total(ledger.of("model"))` prices a recorded run.
 - `agent.spent` holds the current run's totals, including `cost` when prices are known.
 

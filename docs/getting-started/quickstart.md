@@ -115,5 +115,5 @@ what your conversation needs.
 - [Give the model tools](../models/give-the-model-tools.md)
 - [Run an agent](../agents/run-an-agent.md)
 - [Keep a conversation](../models/keep-a-conversation.md)
-- [Record runs](../operations/record-runs.md)
+- [Persistence: record and resume runs](../operations/record-runs.md)
 - [Status and limitations](../status.md)

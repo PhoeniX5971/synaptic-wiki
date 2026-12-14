@@ -199,7 +199,7 @@ print(journal.usage())
 print(journal.entries(session_id=agent.session.id))`,
     links: [
       { label: "Listen to events", to: "/docs/operations/listen-to-events" },
-      { label: "Record runs", to: "/docs/operations/record-runs" },
+      { label: "Persistence: record runs", to: "/docs/operations/record-runs" },
       { label: "Replay and compare", to: "/docs/operations/replay-and-compare-runs" },
     ],
   },

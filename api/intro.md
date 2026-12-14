@@ -22,7 +22,7 @@ For task-oriented explanations, start with the [guides](/docs/intro).
 | Memory | `Memory`, `UserMem`, `ResponseMem`, `ResponseChunk`, `ToolCallArgsDelta`, `History`, `Session`, `complete_tool_call` | [Memory, history and session](memory.md) |
 | Events | `EventBus`, agent events, `SignalMode`, `Event`, `SignalEvent`, `TextDelta`, `ToolCallStarted`, `ToolCallDone`, `ToolCallResult`, `TurnComplete`, `BlockStarted`, `BlockDelta`, `BlockDone`, `enable_logging`, `disable_logging` | [Events](events.md) |
 | MCP | `MCPHub`, `StdioMCPServer`, `HttpMCPServer`, `synaptic.mcp` errors and helpers | [MCP](mcp.md) |
-| Journal | `persist`, `Journal`, `synaptic.journal` stores, `OpenTelemetryStore` | [Journal](journal.md) |
+| Persistence | `persist`, `Journal`, `synaptic.journal` stores, `OpenTelemetryStore` | [Persistence (journal and stores)](journal.md) |
 | Compaction | `Compaction`, `CompactionPolicy`, `CompactionRecord`, `Compactor`, `SummaryFormat` | [Compaction](compaction.md) |
 | Ledger, retry and workflows | `Ledger`, `replay`, `areplay`, `compare`, `RetryPolicy`, `Retry`, `retry`, `transient`, `Flow`, `Pipeline`, `NodeResult` | [Ledger, retry and workflows](run.md) |
 | Cost and budgets | `Price`, `Prices`, `Budget` | [Cost and budgets](cost.md) |

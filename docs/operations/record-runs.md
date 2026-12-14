@@ -1,8 +1,10 @@
 ---
-title: Record runs
+title: "Persistence: record and resume runs"
+sidebar_label: Persistence (record runs)
+keywords: [persistence, journal, store, SQLite, JSONL, database, save, resume]
 ---
 
-# Record runs
+# Persistence: record and resume runs
 
 Use the journal when you need a complete, durable record of what your models and agents
 did: for debugging, auditing, usage accounting, or resuming a session later. It records

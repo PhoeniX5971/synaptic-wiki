@@ -42,6 +42,7 @@ const sidebars: SidebarsConfig = {
     {
       type: "category",
       label: "Extensions",
+      collapsed: false,
       items: [
         "extensions/write-an-extension",
         "extensions/plan-with-todos",
@@ -50,7 +51,8 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: "category",
-      label: "Tools and operations",
+      label: "Tools, persistence and operations",
+      collapsed: false,
       items: [
         "operations/connect-mcp-servers",
         "operations/listen-to-events",

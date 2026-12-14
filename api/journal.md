@@ -1,8 +1,9 @@
 ---
-title: Journal
+title: Persistence (journal and stores)
+keywords: [persistence, journal, store, SQLiteStore, JSONLStore, MemoryStore, Buffered]
 ---
 
-# Journal and stores
+# Persistence: journal and stores
 
 The journal is opt-in persistence: a record of every model call, tool call, error,
 retry and token count. Nothing is stored unless you turn it on. `persist`, `Journal`

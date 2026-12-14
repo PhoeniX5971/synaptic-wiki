@@ -35,7 +35,7 @@ print(res.message)
 | [`Session`](/api/memory#session) | One conversation's history and state. It can be saved and restored. |
 | [Extensions](extensions/write-an-extension.md) | Opt-in agent behaviour: `FinalAnswer`, `Todos`, `Skills`, `Compaction`, or your own. |
 | [`MCPHub`](/api/mcp#mcphub) | Connects Model Context Protocol (MCP) servers and offers their tools. |
-| [Journal](operations/record-runs.md) | Opt-in persistence: a record of every model call, tool call, error and token count. |
+| [Persistence (the journal)](operations/record-runs.md) | Opt-in storage: a record of every model call, tool call, error and token count. |
 | [`Ledger`](/api/run#ledger) | An in-memory record of one agent's runs, for inspection, fork, replay and compare. |
 
 ## Which call to use

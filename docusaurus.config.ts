@@ -60,6 +60,23 @@ const config: Config = {
     ],
   ],
 
+  // Offline full-text search over the guides and the API reference. The index is
+  // built with the site, so no external search service is involved.
+  themes: [
+    [
+      "@easyops-cn/docusaurus-search-local",
+      {
+        hashed: true,
+        indexBlog: false,
+        docsDir: ["docs", "api"],
+        docsRouteBasePath: ["docs", "api"],
+        explicitSearchResultPath: true,
+        highlightSearchTermsOnTargetPage: true,
+        searchResultLimits: 10,
+      },
+    ],
+  ],
+
   // Second docs instance: the API reference, served under /api.
   plugins: [
     [
