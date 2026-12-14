@@ -12,6 +12,9 @@ const config: Config = {
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
     v4: true, // Improve compatibility with the upcoming Docusaurus v4
+    // The v4 flag would also switch the bundler to Rspack through the separate
+    // @docusaurus/faster package. This site stays on the default webpack build.
+    faster: false,
   },
 
   // Set the production url of your site here
