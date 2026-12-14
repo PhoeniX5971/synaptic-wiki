@@ -204,3 +204,89 @@ print(journal.entries(session_id=agent.session.id))`,
     ],
   },
 ];
+
+// Headline numbers. Each one is a fact about the package or its test suite.
+export const STATS = [
+  { value: "8", label: "providers behind one API" },
+  { value: "2", label: "dependencies in the core install" },
+  { value: "1 line", label: "to record every model and tool call" },
+  { value: "660+", label: "tests on Linux, macOS and Windows" },
+];
+
+export type OneLiner = { title: string; code: string; saves: string; to: string };
+
+// One line of Synaptic next to the work it replaces.
+export const ONE_LINERS: OneLiner[] = [
+  {
+    title: "Redirect an agent mid-run",
+    code: `agent.steer("Use metric units throughout")`,
+    saves: "No cancelling, no restarting, no lost work. The agent reads it at its next turn.",
+    to: "/docs/agents/steer-a-running-agent",
+  },
+  {
+    title: "Stop and wait for a person",
+    code: `raise Pause("Approve this payment?")`,
+    saves: "The run freezes exactly there and resumes days later, even in another process.",
+    to: "/docs/agents/pause-and-resume",
+  },
+  {
+    title: "Say no, and say why",
+    code: `return Approval.deny("Not on production")`,
+    saves: "The model reads the reason and adjusts instead of retrying blindly.",
+    to: "/docs/agents/approve-tool-calls",
+  },
+  {
+    title: "Record everything",
+    code: `synaptic.persist("runs.db")`,
+    saves: "Every request, response, retry, tool call, token and millisecond, for any provider.",
+    to: "/docs/operations/record-runs",
+  },
+  {
+    title: "Cap what a run can spend",
+    code: `Budget(max_tokens=200_000, max_seconds=120)`,
+    saves: "Tokens, cost, time and tool calls are checked for you between steps.",
+    to: "/docs/agents/limit-and-retry-a-run",
+  },
+  {
+    title: "Survive a provider outage",
+    code: `Agent(model, fallbacks=[backup])`,
+    saves: "A failed call moves to the next model with the whole conversation intact.",
+    to: "/docs/agents/switch-or-fall-back",
+  },
+  {
+    title: "Get an object, not a paragraph",
+    code: `FinalAnswer(Report, required=True)`,
+    saves: "The run ends with a validated Pydantic object. Invalid attempts go back to the model.",
+    to: "/docs/models/get-structured-output",
+  },
+  {
+    title: "Never hit the context limit",
+    code: `Compaction(summarizer, policy)`,
+    saves: "Older history becomes one summary. Tool calls stay with their results.",
+    to: "/docs/agents/handle-long-conversations",
+  },
+  {
+    title: "Turn an agent into a tool",
+    code: `researcher.as_tool("research", "Research a topic")`,
+    saves: "Delegation with its own session and limits, cancelled when the lead is.",
+    to: "/docs/agents/delegate-to-subagents",
+  },
+  {
+    title: "Run safe tools side by side",
+    code: `@autotool("Fetch a URL", parallel=True)`,
+    saves: "Marked calls in one response run together. Everything else keeps its order.",
+    to: "/docs/models/give-the-model-tools",
+  },
+  {
+    title: "Show progress from inside a tool",
+    code: `progress(done / total, f"indexed {file}")`,
+    saves: "A live event on the agent, from any tool, with no plumbing of your own.",
+    to: "/docs/models/give-the-model-tools",
+  },
+  {
+    title: "Plug in an MCP server while running",
+    code: `hub.add_server(StdioMCPServer("files", "files-mcp"))`,
+    saves: "Agents already using the hub get its tools. Dead servers reconnect by themselves.",
+    to: "/docs/operations/connect-mcp-servers",
+  },
+];

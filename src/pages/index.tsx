@@ -5,20 +5,30 @@ import Heading from "@theme/Heading";
 import CodeBlock from "@theme/CodeBlock";
 
 import styles from "./index.module.css";
-import { HERO_CODE, PROVIDERS, STRENGTHS, type Strength } from "../data/landing";
+import {
+  HERO_CODE,
+  ONE_LINERS,
+  PROVIDERS,
+  STATS,
+  STRENGTHS,
+  type Strength,
+} from "../data/landing";
 
 function Hero(): ReactNode {
   return (
     <header className={styles.hero}>
       <div className={`container ${styles.heroGrid}`}>
         <div>
+          <p className={styles.eyebrow}>Synaptic · Python agent framework</p>
           <Heading as="h1" className={styles.heroTitle}>
-            Synaptic
+            Agents you can <span className={styles.accent}>steer</span>,{" "}
+            <span className={styles.accent}>pause</span> and{" "}
+            <span className={styles.accent}>audit</span>.
           </Heading>
           <p className={styles.heroLead}>
-            A Python framework for building applications on large language models. One{" "}
-            <code>Model</code> API across eight providers, tools from plain functions, an agent
-            loop you can watch, steer and pause, and an optional record of every run.
+            One <code>Model</code> API across eight providers. Tools from plain functions. A
+            loop you can redirect while it runs, stop for a person, cap by cost, and replay
+            afterwards. The hard parts of running agents in production are one line each.
           </p>
           <div className={styles.buttons}>
             <Link className="button button--primary button--lg" to="/docs/getting-started/installation">
@@ -47,6 +57,45 @@ function Hero(): ReactNode {
         </div>
       </div>
     </header>
+  );
+}
+
+function Stats(): ReactNode {
+  return (
+    <section className={styles.stats}>
+      <div className={`container ${styles.statsGrid}`}>
+        {STATS.map((stat) => (
+          <div key={stat.label} className={styles.stat}>
+            <strong>{stat.value}</strong>
+            <span>{stat.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function OneLiners(): ReactNode {
+  return (
+    <section className={styles.oneLiners}>
+      <div className="container">
+        <Heading as="h2">The hard parts, one line each</Heading>
+        <p className={styles.sectionLead}>
+          Each of these is something teams usually build, debug and maintain themselves. In
+          Synaptic it is already there, covered by the test suite, and written once for every
+          provider.
+        </p>
+        <div className={styles.oneLinerGrid}>
+          {ONE_LINERS.map((item) => (
+            <Link key={item.title} className={styles.oneLiner} to={item.to}>
+              <strong>{item.title}</strong>
+              <code>{item.code}</code>
+              <span>{item.saves}</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -150,16 +199,18 @@ function Next(): ReactNode {
 export default function Home(): ReactNode {
   return (
     <Layout
-      title="Synaptic: a Python framework for LLM applications"
+      title="Synaptic: agents you can steer, pause and audit"
       description="Synaptic is a Python framework for LLM applications: one Model API across eight providers, tools, agents, compaction, MCP and an opt-in record of every run."
     >
       <Hero />
       <main>
-        <Status />
+        <Stats />
+        <OneLiners />
         {STRENGTHS.map((item, index) => (
           <StrengthSection key={item.title} item={item} flip={index % 2 === 1} />
         ))}
         <Providers />
+        <Status />
         <Next />
       </main>
     </Layout>
