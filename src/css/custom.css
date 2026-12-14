@@ -1,58 +1,46 @@
-:root {
-  /* Primary blue for light mode */
-  --ifm-color-primary: #1641fe; /* vivid blue */
-  --ifm-color-primary-dark: #1439e5;
-  --ifm-color-primary-darker: #1234cc;
-  --ifm-color-primary-darkest: #0e2899;
-  --ifm-color-primary-light: #3c5ffe;
-  --ifm-color-primary-lighter: #5a76fe;
-  --ifm-color-primary-lightest: #7a90fe;
+/**
+ * Site-wide styles. The primary colour is the blue of the Synaptic logo. The dark
+ * theme uses a lighter blue so links and buttons stay readable on a dark background.
+ */
 
-  --ifm-code-font-size: 95%;
+:root {
+  --ifm-color-primary: #1641fe;
+  --ifm-color-primary-dark: #0131f7;
+  --ifm-color-primary-darker: #012ee9;
+  --ifm-color-primary-darkest: #0126c0;
+  --ifm-color-primary-light: #3359fe;
+  --ifm-color-primary-lighter: #4265fe;
+  --ifm-color-primary-lightest: #6e89fe;
+
+  --ifm-code-font-size: 92%;
+  --ifm-font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.08);
 }
 
 [data-theme="dark"] {
-  /* Dark mode base background is already dark gray via Infima,
-     so we push a neon-style pop blue */
+  --ifm-color-primary: #8da2ff;
+  --ifm-color-primary-dark: #6f89ff;
+  --ifm-color-primary-darker: #607dff;
+  --ifm-color-primary-darkest: #3357ff;
+  --ifm-color-primary-light: #abbbff;
+  --ifm-color-primary-lighter: #bac7ff;
+  --ifm-color-primary-lightest: #e7ebff;
 
   --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.1);
 }
 
-.doc-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: "Inter", sans-serif;
-  margin: 1rem 0;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+/* Reference tables are wide; let them scroll instead of squeezing code. */
+.markdown table {
+  display: block;
+  overflow-x: auto;
 }
 
-.doc-table th {
-  background-color: #002fff;
-  color: white;
-  font-weight: 600;
-  padding: 0.6rem 1rem;
-  text-align: left;
-  border-bottom: 2px solid #001fcc;
+.markdown table code {
+  white-space: nowrap;
 }
 
-.doc-table td {
-  padding: 0.6rem 1rem;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.doc-table tr:hover td {
-  background-color: rgba(0, 47, 255, 0.05);
-}
-
-.doc-table code {
-  background-color: #f5f5f5;
-  padding: 0.15rem 0.3rem;
-  border-radius: 4px;
-  font-size: 0.95em;
-}
-
-.doc-table a {
-  color: #002fff;
-  text-decoration: underline;
+.markdown table td:last-child code,
+.markdown table td:last-child {
+  white-space: normal;
 }
