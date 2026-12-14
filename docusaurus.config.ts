@@ -4,12 +4,15 @@ import type * as Preset from "@docusaurus/preset-classic";
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
+const FRAMEWORK_REPO = "https://github.com/PhoeniX5971/synaptic";
+const SITE_REPO = "https://github.com/PhoeniX5971/synaptic-wiki";
+
 const config: Config = {
   title: "Synaptic",
-  tagline: "A framework for LLM orchestration",
+  tagline:
+    "A Python framework for LLM applications: one model API across providers, tools, agents, and a record of every run.",
   favicon: "img/synaptic.ico",
 
-  // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
     v4: true, // Improve compatibility with the upcoming Docusaurus v4
     // The v4 flag would also switch the bundler to Rspack through the separate
@@ -17,23 +20,25 @@ const config: Config = {
     faster: false,
   },
 
-  // Set the production url of your site here
-  url: "https://github.com/",
-  // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
+  url: "https://synaptic-wiki.vercel.app",
   baseUrl: "/",
 
-  // GitHub pages deployment config.
-  // If you aren't using GitHub pages, you don't need these.
-  organizationName: "phoenix5971", // Usually your GitHub org/user name.
-  projectName: "synaptic", // Usually your repo name.
+  organizationName: "PhoeniX5971",
+  projectName: "synaptic-wiki",
 
-  onBrokenLinks: "warn",
-  onBrokenMarkdownLinks: "warn",
+  // A broken internal link or anchor fails the build.
+  onBrokenLinks: "throw",
+  onBrokenAnchors: "throw",
 
-  // Even if you don't use internationalization, you can use this field to set
-  // useful metadata like html lang. For example, if your site is Chinese, you
-  // may want to replace "en" with "zh-Hans".
+  markdown: {
+    // .md files are parsed as CommonMark, .mdx files as MDX. The reference pages
+    // contain many literal braces and angle brackets that MDX would treat as code.
+    format: "detect",
+    hooks: {
+      onBrokenMarkdownLinks: "throw",
+    },
+  },
+
   i18n: {
     defaultLocale: "en",
     locales: ["en"],
@@ -45,10 +50,9 @@ const config: Config = {
       {
         docs: {
           sidebarPath: "./sidebars.ts",
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl: "https://github.com/phoienix5971/synaptic/",
+          editUrl: `${SITE_REPO}/edit/main/`,
         },
+        blog: false,
         theme: {
           customCss: "./src/css/custom.css",
         },
@@ -56,74 +60,70 @@ const config: Config = {
     ],
   ],
 
-  // Add plugin instance just for API
+  // Second docs instance: the API reference, served under /api.
   plugins: [
     [
       "@docusaurus/plugin-content-docs",
       {
         id: "api",
-        path: "api", // create a folder called /api at repo root
+        path: "api",
         routeBasePath: "api",
-        sidebarPath: "./sidebars.ts", // optional
+        sidebarPath: "./sidebarsApi.ts",
+        editUrl: `${SITE_REPO}/edit/main/`,
       },
     ],
   ],
 
   themeConfig: {
-    // Replace with your project's social card
-    image: "img/docusaurus-social-card.jpg",
+    colorMode: {
+      respectPrefersColorScheme: true,
+    },
     navbar: {
       title: "Synaptic",
       logo: {
-        alt: "Synaptic Logo",
-        src: "img/logo.svg",
+        alt: "Synaptic logo",
+        src: "img/synaptic.png",
       },
       items: [
-        { to: "/docs/intro", label: "Documentation", position: "left" },
-        { to: "/api/intro", label: "API", position: "left" },
-        {
-          href: "https://github.com/phoenix5971/synaptic",
-          label: "GitHub",
-          position: "right",
-        },
+        { to: "/docs/intro", label: "Guides", position: "left", activeBaseRegex: "^/docs/(?!status)" },
+        { to: "/api/intro", label: "API reference", position: "left", activeBaseRegex: "^/api/" },
+        { to: "/docs/status", label: "Status", position: "left", activeBaseRegex: "^/docs/status" },
+        { href: FRAMEWORK_REPO, label: "GitHub", position: "right" },
       ],
     },
     footer: {
       style: "dark",
       links: [
         {
-          title: "Docs",
+          title: "Learn",
           items: [
-            {
-              label: "Documentation",
-              to: "/docs/intro",
-            },
+            { label: "Installation", to: "/docs/getting-started/installation" },
+            { label: "Quickstart", to: "/docs/getting-started/quickstart" },
+            { label: "Providers", to: "/docs/models/providers" },
           ],
         },
         {
-          title: "Community",
+          title: "Reference",
           items: [
-            {
-              label: "Discord",
-              href: "https://discordapp.com/invite/docusaurus",
-            },
+            { label: "API reference", to: "/api/intro" },
+            { label: "Status and limitations", to: "/docs/status" },
+            { label: "Changelog", href: `${FRAMEWORK_REPO}/blob/main/CHANGELOG.md` },
           ],
         },
         {
-          title: "More",
+          title: "Source",
           items: [
-            {
-              label: "GitHub",
-              href: "https://github.com/phoenix5971/synaptic",
-            },
+            { label: "Synaptic on GitHub", href: FRAMEWORK_REPO },
+            { label: "This site on GitHub", href: SITE_REPO },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Synaptic, Built with Docusaurus.`,
+      copyright: "Synaptic is licensed under the GNU General Public License v3.0. Site built with Docusaurus.",
     },
     prism: {
-      theme: prismThemes.vsLight,
+      theme: prismThemes.github,
       darkTheme: prismThemes.vsDark,
+      additionalLanguages: ["bash"],
     },
   } satisfies Preset.ThemeConfig,
 };
