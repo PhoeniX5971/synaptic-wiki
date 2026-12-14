@@ -6,6 +6,7 @@ import CodeBlock from "@theme/CodeBlock";
 
 import styles from "./index.module.css";
 import {
+  BUILT_IN,
   HERO_CODE,
   ONE_LINERS,
   PROVIDERS,
@@ -57,6 +58,25 @@ function Hero(): ReactNode {
         </div>
       </div>
     </header>
+  );
+}
+
+function BuiltIn(): ReactNode {
+  return (
+    <section className={styles.builtIn}>
+      <div className="container">
+        <p className={styles.builtInTitle}>Built in and ready to use</p>
+        <ul className={styles.chips}>
+          {BUILT_IN.map((item) => (
+            <li key={item.label}>
+              <Link to={item.to}>
+                <span aria-hidden="true">✓</span> {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -204,6 +224,7 @@ export default function Home(): ReactNode {
     >
       <Hero />
       <main>
+        <BuiltIn />
         <Stats />
         <OneLiners />
         {STRENGTHS.map((item, index) => (

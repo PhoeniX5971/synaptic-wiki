@@ -290,3 +290,24 @@ export const ONE_LINERS: OneLiner[] = [
     to: "/docs/operations/connect-mcp-servers",
   },
 ];
+
+// What ships in the box, as a scannable row under the hero.
+export const BUILT_IN = [
+  { label: "Persistence", to: "/docs/operations/record-runs" },
+  { label: "Memory", to: "/docs/models/keep-a-conversation" },
+  { label: "Skills", to: "/docs/extensions/load-skills-on-demand" },
+  { label: "Todos", to: "/docs/extensions/plan-with-todos" },
+  { label: "Compaction", to: "/docs/agents/handle-long-conversations" },
+  { label: "MCP", to: "/docs/operations/connect-mcp-servers" },
+  { label: "Subagents", to: "/docs/agents/delegate-to-subagents" },
+  { label: "Approvals", to: "/docs/agents/approve-tool-calls" },
+  { label: "Human in the loop", to: "/docs/agents/pause-and-resume" },
+  { label: "Steering", to: "/docs/agents/steer-a-running-agent" },
+  { label: "Streaming", to: "/docs/models/stream-a-response" },
+  { label: "Structured output", to: "/docs/models/get-structured-output" },
+  { label: "Budgets", to: "/docs/agents/limit-and-retry-a-run" },
+  { label: "Fallback models", to: "/docs/agents/switch-or-fall-back" },
+  { label: "Cost tracking", to: "/docs/models/track-tokens-and-cost" },
+  { label: "Replay", to: "/docs/operations/replay-and-compare-runs" },
+  { label: "OpenTelemetry", to: "/docs/operations/record-runs#send-runs-to-opentelemetry" },
+];
