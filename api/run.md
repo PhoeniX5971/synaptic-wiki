@@ -176,7 +176,7 @@ flow continues at the node's `next`, if it was registered with one, and ends if 
 | Method | Meaning |
 | --- | --- |
 | `node(name)` | Decorator that registers a function as a node. |
-| `add(name, fn, next=None)` | Register a callable or an agent. `next` is the node that follows: a name, or a function of the node's output that returns a name or `None`. |
+| `add(name, fn, next=None, *, prompt=None, save=None)` | Register a callable or an agent. `next` is the node that follows: a name, or a function of the node's output (and, as a second parameter, the run's context) that returns a name or `None`. `prompt` and `save` are those of [`Stage`](#stage). |
 | `entry(name)` | Set the node where the flow starts. Required. |
 
 Running, events, pausing and the attributes `result` and `paused` are the same as for
@@ -236,13 +236,16 @@ print(pipeline.run(" hello "))   # HELLO
 
 | Method | Meaning |
 | --- | --- |
-| `run(state=None, *, start=None, abort=None)` | Run in the calling thread. Returns the last output, or `None` while paused. Raises `RuntimeError` when a callable stage is async. |
-| `async arun(state=None, *, start=None, abort=None)` | The same with sync or async stages. |
-| `astream(state=None, *, start=None, abort=None)` | Async iterator of [`ResponseChunk`](memory.md). Yields every agent stage's chunks with `extensions["stage"]` set; `is_final` marks the end of one stage. The last output is in `result` afterwards. |
-| `resume(value=None, *, approve=None, stage=None, abort=None)` | Continue from the paused stage, then run the rest. `value` and `approve` go to that stage's agent. Pass `stage` when the object was rebuilt after a restart. |
+| `run(state=None, *, context=None, start=None, abort=None)` | Run in the calling thread. Returns the last output, or `None` while paused. Raises `RuntimeError` when a callable stage is async. |
+| `async arun(state=None, *, context=None, start=None, abort=None)` | The same with sync or async stages. |
+| `astream(state=None, *, context=None, start=None, abort=None)` | Async iterator of [`ResponseChunk`](memory.md). Yields every agent stage's chunks with `extensions["stage"]` set; `is_final` marks the end of one stage. The last output is in `result` afterwards. |
+| `resume(value=None, *, approve=None, stage=None, context=None, abort=None)` | Continue from the paused stage, then run the rest. `value` and `approve` go to that stage's agent. Pass `stage`, and `context` if you use one, when the object was rebuilt after a restart. |
 | `async aresume(...)`, `astream_resume(...)` | The awaited and streamed forms of `resume`. |
 | `on(event, fn)` | Observe `stage_start(name, input)`, `stage_end(name, output)` and `paused(info)`. Returns a subscription. |
 
+- `context`: a dict or object shared by every stage of this run; an empty dict when
+  omitted. A callable stage or `next` function whose second positional parameter has no
+  default receives it. A paused run keeps it for `resume`.
 - `start`: the name of the stage to begin at; it receives `state`.
 - `abort`: an event; when set, the running agent stops, no further stage starts and the
   run raises `asyncio.CancelledError`.
@@ -255,7 +258,23 @@ other value as JSON. It passes on its final-answer object when it ended through
 [`FinalAnswer`](extensions.md#finalanswer), otherwise its message.
 
 **With the journal on**, all stages share one `run_id`, every entry carries `stage`, and
-`stage_start` (`input`) and `stage_end` (`output`) entries are written.
+`stage_start` (`input`) and `stage_end` (`output`, and `context` when it is not empty and
+JSON can hold it) entries are written.
+
+### Stage
+
+`Stage(step, prompt=None, save=None)`, from `synaptic.run`. Wraps a pipeline step or
+flow node to connect it to the run's context.
+
+| Field | Meaning |
+| --- | --- |
+| `step` | The callable or agent. |
+| `prompt` | `prompt(state, context)` returns the stage's input, replacing the previous output. |
+| `save` | The context key that receives the stage's output: an item for a dict, an attribute for an object. |
+
+```python
+Pipeline([("research", Stage(researcher, save="notes")), ("write", writer)])
+```
 
 See [Chain agents into a pipeline](/docs/agents/chain-agents).
 

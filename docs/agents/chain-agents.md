@@ -1,7 +1,7 @@
 ---
 title: Chain agents into a pipeline
 sidebar_label: Chain agents (pipelines and flows)
-keywords: [pipeline, flow, workflow, graph, stages, nodes, routing, multi-agent, chain]
+keywords: [pipeline, flow, context, shared state, workflow, graph, stages, nodes, routing, multi-agent, chain]
 ---
 
 # Chain agents into a pipeline
@@ -16,6 +16,7 @@ runs its own tool loop, and the model can choose which stage comes next.
 | You want | Use | Section |
 | --- | --- | --- |
 | Stages in a fixed order | `Pipeline` | [Step by step](#step-by-step) |
+| State every stage can read and change | `context=` | [Share state between stages](#share-state-between-stages) |
 | Branches and loops decided in code | `Flow` with `next="name"` | [Fixed routes](#fixed-routes) |
 | The model picks the route | `Flow` with a typed verdict | [The model picks the route](#the-model-picks-the-route) |
 | Some routes fixed, some chosen by the model | both in one `Flow` | [Mix code and model decisions](#mix-code-and-model-decisions) |
@@ -78,6 +79,45 @@ pipeline = Pipeline([
 ```
 
 Without a final answer, a stage passes on its message text.
+
+## Share state between stages
+
+The output handed to the next stage is not the only way to move data. Every run also has
+one shared context that any stage can read and change, so a later stage can use
+something from three stages back without each stage passing it along.
+
+```python
+from synaptic.run import Pipeline, Stage
+
+def count_words(text, context):                # a second parameter receives the context
+    context["words"] = len(text.split())
+    return text
+
+pipeline = Pipeline([
+    ("research", Stage(researcher, save="notes")),            # output goes to context["notes"]
+    ("write", Stage(writer, prompt=lambda state, context:
+        f"{context['question']}\n\nNotes:\n{context['notes']}")),
+    ("count", count_words),
+])
+
+context = {"question": "What changed in solid-state batteries?"}
+article = await pipeline.arun(context["question"], context=context)
+print(context["notes"], context["words"])
+```
+
+- **Pass it in.** `context=` is your own dict or object. Without one, each run gets an
+  empty dict. Read it back after the run.
+- **Functions** that declare a second parameter get the context. One-parameter
+  functions work as before.
+- **Agents** use `save=` to store their output under a key, and `prompt=` to build what
+  they are asked from the state and the context. In a `Flow`, pass both to `add`:
+  `flow.add("research", researcher, save="notes", next="write")`.
+- **Routes** can read it: `next=lambda output, context: ...`.
+- A paused run keeps its context until you resume it. After a restart, pass `context=`
+  to `resume` yourself.
+- With the journal on, each `stage_end` entry records the context when it is
+  JSON-serialisable.
+- An agent's tools do not see the context. Only stages, `prompt` and `next` do.
 
 ## Fixed routes
 
@@ -145,12 +185,9 @@ Fixed routes, model-chosen routes and plain functions go in the same flow. Code 
 the last word, because `next` is your function.
 
 ```python
-rounds = 0
-
-def after_review(verdict):
-    global rounds
-    rounds += 1
-    return "publish" if rounds >= 3 else verdict.next    # overrule the model after 3 rounds
+def after_review(verdict, context):
+    context["rounds"] = context.get("rounds", 0) + 1
+    return "publish" if context["rounds"] >= 3 else verdict.next    # overrule the model after 3 rounds
 
 flow = Flow()
 flow.add("draft", drafter, next="check")                       # fixed
@@ -159,6 +196,9 @@ flow.add("review", reviewer, next=after_review)                # the model choos
 flow.add("publish", publisher)
 flow.entry("draft")
 ```
+
+The round count lives in the run's [shared context](#share-state-between-stages), so
+each run counts its own rounds.
 
 ## Stream to a frontend
 
@@ -226,5 +266,5 @@ The run raises `asyncio.CancelledError`.
 
 ## Reference
 
-- [`Pipeline`](/api/run#pipeline), [`Flow`](/api/run#flow), [`NodeResult`](/api/run#noderesult)
+- [`Pipeline`](/api/run#pipeline), [`Flow`](/api/run#flow), [`NodeResult`](/api/run#noderesult), [`Stage`](/api/run#stage)
 - [`FinalAnswer`](/api/extensions)
