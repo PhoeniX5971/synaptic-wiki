@@ -13,9 +13,17 @@ runs its own tool loop, and the model can choose which stage comes next.
 - `Pipeline`: stages that always run in the same order.
 - `Flow`: named stages where each one leads to the next, with branches and loops.
 
+| You want | Use | Section |
+| --- | --- | --- |
+| Stages in a fixed order | `Pipeline` | [Step by step](#step-by-step) |
+| Branches and loops decided in code | `Flow` with `next="name"` | [Fixed routes](#fixed-routes) |
+| The model picks the route | `Flow` with a typed verdict | [The model picks the route](#the-model-picks-the-route) |
+| Some routes fixed, some chosen by the model | both in one `Flow` | [Mix code and model decisions](#mix-code-and-model-decisions) |
+| Live output in a frontend | `astream` and stage events | [Stream to a frontend](#stream-to-a-frontend) |
+
 For steps that are plain functions with no agent, see [Fixed workflows](../operations/fixed-workflows.md).
 
-## A pipeline of agents
+## Step by step
 
 Put the agents in a list. Each one is asked the previous stage's output.
 
@@ -71,10 +79,31 @@ pipeline = Pipeline([
 
 Without a final answer, a stage passes on its message text.
 
-## Let the model choose the next stage
+## Fixed routes
 
-In a `Flow`, each stage names the one that follows. `next` can be a function of the
-stage's output, so the deciding agent returns its choice as a typed field:
+In a `Flow`, each stage names the one that follows. Use it when the order is not a
+straight line but your code still decides it.
+
+```python
+from synaptic.run import Flow
+
+flow = Flow()
+flow.add("classify", classifier, next=lambda label: "refund" if "refund" in label else "answer")
+flow.add("refund", refund_agent, next="answer")
+flow.add("answer", answer_agent)
+flow.entry("classify")
+
+result = await flow.arun("I was charged twice for my order")
+```
+
+- `next` is a stage name, or a function of the stage's output that returns one.
+- A stage with no `next` ends the flow, and so does a `next` function that returns `None`.
+- A route can lead back to an earlier stage. A flow stops with `RuntimeError` after
+  `max_steps` stage runs (50 by default), which catches a loop that never ends.
+
+## The model picks the route
+
+Let the deciding agent return its choice as a typed field, and route on that field:
 
 ```python
 from typing import Literal
@@ -103,24 +132,55 @@ The reviewer sends the flow back to `draft` with its feedback, or on to `publish
   sees it.
 - Your `next` function is ordinary code, so you can overrule the model, for example to
   publish after three rounds.
-- A stage with no `next` ends the flow.
 - An agent that is visited again continues its own conversation: the drafter above sees
   its first draft, then the verdict as its next message.
-- A flow stops with `RuntimeError` after `max_steps` stage runs (50 by default), which
-  catches a loop that never ends. Set `Flow(max_steps=...)` for longer loops.
+- Set `Flow(max_steps=...)` when a revise loop needs more than 50 stage runs.
 
 To let a model call other agents freely, with no fixed map, use
 [subagents](delegate-to-subagents.md) instead.
 
-## Follow progress
+## Mix code and model decisions
+
+Fixed routes, model-chosen routes and plain functions go in the same flow. Code keeps
+the last word, because `next` is your function.
 
 ```python
-pipeline.on("stage_start", lambda name, value: print("start", name))
-pipeline.on("stage_end", lambda name, value: print("done ", name))
+rounds = 0
+
+def after_review(verdict):
+    global rounds
+    rounds += 1
+    return "publish" if rounds >= 3 else verdict.next    # overrule the model after 3 rounds
+
+flow = Flow()
+flow.add("draft", drafter, next="check")                       # fixed
+flow.add("check", lambda text: text.strip(), next="review")    # a plain function
+flow.add("review", reviewer, next=after_review)                # the model chooses, within limits
+flow.add("publish", publisher)
+flow.entry("draft")
 ```
 
-Each agent's own events (`tool_start`, `tool_progress`, `text_delta`, ...) still fire on
-that agent; see [Listen to events](../operations/listen-to-events.md).
+## Stream to a frontend
+
+`astream` works the same on a `Flow` and a `Pipeline`. Send each chunk with its stage,
+and use the stage events to show where the run is.
+
+```python
+flow.on("stage_start", lambda name, value: send({"type": "stage", "name": name}))
+flow.on("stage_end", lambda name, value: send({"type": "stage_done", "name": name}))
+
+async for chunk in flow.astream("Announce the new release"):
+    if chunk.text and not chunk.is_final:
+        send({"type": "text", "stage": chunk.extensions["stage"], "text": chunk.text})
+
+send({"type": "result", "value": flow.result})
+```
+
+- Function stages produce no chunks; the stage events are how a frontend sees them.
+- A turn in which the agent only calls tools yields a chunk with empty text, which the
+  `chunk.text` check above skips.
+- Each agent's own events (`tool_start`, `tool_progress`, ...) still fire on that agent,
+  for finer progress; see [Listen to events](../operations/listen-to-events.md).
 
 With [persistence](../operations/record-runs.md) on, every stage shares one `run_id`,
 every entry carries `stage`, and `stage_start` / `stage_end` entries record what went in
