@@ -82,8 +82,9 @@ function read(siteDir: string, site: string, section: Section, id: string): Page
 function absolute(body: string, pageUrl: string): string {
   return body.replace(/\]\(([^)\s]+)\)/g, (whole, target: string) => {
     if (/^(https?:|mailto:|#)/.test(target)) return whole;
-    const url = new URL(target, pageUrl);
-    if (!url.pathname.endsWith(".md")) url.pathname += ".md";
+    // "pathname://" is how a page links to a file that is not a page, such as /llms.txt.
+    const url = new URL(target.replace(/^pathname:\/\//, ""), pageUrl);
+    if (!/\.[a-z]+$/.test(url.pathname)) url.pathname += ".md";
     return `](${url.href})`;
   });
 }
