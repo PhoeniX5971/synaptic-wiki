@@ -1,0 +1,14 @@
+.row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+}
+
+.markdown {
+  color: var(--ifm-color-emphasis-700);
+}
+
+.markdown:hover {
+  color: var(--ifm-color-primary);
+}

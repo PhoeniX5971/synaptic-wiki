@@ -68,11 +68,5 @@ Read [Status and limitations](status.md) before you depend on it.
 2. Follow the [Quickstart](getting-started/quickstart.md).
 3. Look up exact signatures in the [API reference](/api/intro).
 
-## For AI agents
-
-The documentation is also published as plain text, generated from the same pages:
-
-- [`/llms.txt`](pathname:///llms.txt): an index of every page with a one-line summary.
-- [`/llms-full.txt`](pathname:///llms-full.txt): every page in one file.
-- Any page as Markdown: add `.md` to its address, for example
-  `/docs/agents/run-an-agent.md`.
+AI assistants can read these docs as plain text: [`/llms.txt`](pathname:///llms.txt) is
+the index, and every page is also served as Markdown at its address plus `.md`.

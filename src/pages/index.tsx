@@ -46,6 +46,13 @@ function Hero(): ReactNode {
             Python 3.11 or newer. The core install has no provider SDKs; you add the extras you
             use. Licensed under the GNU GPL v3.0.
           </p>
+          <p className={styles.small}>
+            Using an AI assistant? Give it{" "}
+            <a href="/llms.txt" target="_blank" rel="noopener">
+              <code>/llms.txt</code>
+            </a>
+            .
+          </p>
         </div>
         <div>
           <CodeBlock language="python" title="A tool, a model and an agent">
