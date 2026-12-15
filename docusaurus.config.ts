@@ -2,6 +2,8 @@ import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 
+import llms from "./src/plugins/llms";
+
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 const FRAMEWORK_REPO = "https://github.com/PhoeniX5971/synaptic";
@@ -79,6 +81,8 @@ const config: Config = {
 
   // Second docs instance: the API reference, served under /api.
   plugins: [
+    // Plain-text copies of the documentation for AI agents; see src/plugins/llms.ts.
+    llms,
     [
       "@docusaurus/plugin-content-docs",
       {
@@ -125,6 +129,7 @@ const config: Config = {
             { label: "API reference", to: "/api/intro" },
             { label: "Status and limitations", to: "/docs/status" },
             { label: "Changelog", href: `${FRAMEWORK_REPO}/blob/main/CHANGELOG.md` },
+            { label: "For AI agents (llms.txt)", href: "pathname:///llms.txt" },
           ],
         },
         {
