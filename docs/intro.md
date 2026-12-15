@@ -44,6 +44,7 @@ print(res.message)
 - Text as it is generated: [`Model.astream`](models/stream-a-response.md).
 - Tools that feed back into the model until it finishes: [`Agent.run`, `arun`, `astream`](agents/run-an-agent.md).
 - A validated, typed result: [structured output](models/get-structured-output.md).
+- Several agents in fixed or model-chosen order: [Chain agents into a pipeline](agents/chain-agents.md).
 - Fixed steps with no model deciding the order: [`Flow` and `Pipeline`](operations/fixed-workflows.md).
 
 ## Status

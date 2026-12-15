@@ -36,6 +36,7 @@ const sidebars: SidebarsConfig = {
         "agents/switch-or-fall-back",
         "agents/limit-and-retry-a-run",
         "agents/delegate-to-subagents",
+        "agents/chain-agents",
         "agents/handle-long-conversations",
       ],
     },

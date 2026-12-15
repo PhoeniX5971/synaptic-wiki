@@ -12,6 +12,9 @@ are small helpers for deterministic logic around model calls.
 - [`Agent`](../agents/run-an-agent.md): the model decides which tools to call and when
   to stop.
 
+A step can also be an agent, with streaming across stages, model-chosen routing and
+pausing: see [Chain agents into a pipeline](../agents/chain-agents.md).
+
 ## Pipeline
 
 Each step receives the previous step's output.

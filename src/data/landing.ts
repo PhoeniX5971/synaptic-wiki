@@ -272,6 +272,12 @@ export const ONE_LINERS: OneLiner[] = [
     to: "/docs/agents/delegate-to-subagents",
   },
   {
+    title: "Chain agents into one stream",
+    code: `Pipeline([("research", researcher), ("write", writer)])`,
+    saves: "Each stage streams, hands its result to the next, and can pause the whole chain.",
+    to: "/docs/agents/chain-agents",
+  },
+  {
     title: "Run safe tools side by side",
     code: `@autotool("Fetch a URL", parallel=True)`,
     saves: "Marked calls in one response run together. Everything else keeps its order.",
@@ -300,6 +306,7 @@ export const BUILT_IN = [
   { label: "Compaction", to: "/docs/agents/handle-long-conversations" },
   { label: "MCP", to: "/docs/operations/connect-mcp-servers" },
   { label: "Subagents", to: "/docs/agents/delegate-to-subagents" },
+  { label: "Pipelines and flows", to: "/docs/agents/chain-agents" },
   { label: "Approvals", to: "/docs/agents/approve-tool-calls" },
   { label: "Human in the loop", to: "/docs/agents/pause-and-resume" },
   { label: "Steering", to: "/docs/agents/steer-a-running-agent" },

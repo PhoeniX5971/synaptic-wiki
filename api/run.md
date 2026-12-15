@@ -168,18 +168,19 @@ repeat.
 Flow(max_steps: int = 50, scheduler=None)
 ```
 
-A directed graph of named nodes. Each node is a callable `node(state)`. If it returns a
-[`NodeResult`](#noderesult), the flow continues at `NodeResult.next` with
-`NodeResult.output` as the new state. Any other return value ends the flow and is the
-result.
+A directed graph of named nodes. A node is a callable `node(state)` or an
+[`Agent`](agent.md). If a callable returns a [`NodeResult`](#noderesult), the flow
+continues at `NodeResult.next` with `NodeResult.output` as the new state. Otherwise the
+flow continues at the node's `next`, if it was registered with one, and ends if not.
 
 | Method | Meaning |
 | --- | --- |
 | `node(name)` | Decorator that registers a function as a node. |
-| `add(name, fn)` | Register a node without the decorator. |
+| `add(name, fn, next=None)` | Register a callable or an agent. `next` is the node that follows: a name, or a function of the node's output that returns a name or `None`. |
 | `entry(name)` | Set the node where the flow starts. Required. |
-| `run(state)` | Run synchronously. |
-| `async arun(state)` | Run with sync or async nodes. |
+
+Running, events, pausing and the attributes `result` and `paused` are the same as for
+`Pipeline`; see [Running stages](#running-stages).
 
 **Raises**
 
@@ -215,13 +216,12 @@ node; `next` names it. `next=None` stops the flow with `output` as the result.
 ## Pipeline
 
 ```python
-Pipeline(steps: list[Callable], scheduler=None)
+Pipeline(steps: list, scheduler=None)
 ```
 
-A linear sequence of steps. Each step receives the previous step's output.
-
-- `run(state)`: run synchronously. Raises `RuntimeError` when a step is async.
-- `async arun(state)`: run with sync or async steps.
+A linear sequence of stages. Each stage receives the previous stage's output. A stage is
+a callable, an [`Agent`](agent.md), or a `(name, stage)` pair. Unnamed stages are
+`step_1`, `step_2`, ... Duplicate names raise `ValueError`.
 
 ```python
 from synaptic.run import Pipeline
@@ -229,6 +229,35 @@ from synaptic.run import Pipeline
 pipeline = Pipeline([lambda x: x.strip(), lambda x: x.upper()])
 print(pipeline.run(" hello "))   # HELLO
 ```
+
+## Running stages
+
+`Flow` and `Pipeline` share these.
+
+| Method | Meaning |
+| --- | --- |
+| `run(state=None, *, start=None, abort=None)` | Run in the calling thread. Returns the last output, or `None` while paused. Raises `RuntimeError` when a callable stage is async. |
+| `async arun(state=None, *, start=None, abort=None)` | The same with sync or async stages. |
+| `astream(state=None, *, start=None, abort=None)` | Async iterator of [`ResponseChunk`](memory.md). Yields every agent stage's chunks with `extensions["stage"]` set; `is_final` marks the end of one stage. The last output is in `result` afterwards. |
+| `resume(value=None, *, approve=None, stage=None, abort=None)` | Continue from the paused stage, then run the rest. `value` and `approve` go to that stage's agent. Pass `stage` when the object was rebuilt after a restart. |
+| `async aresume(...)`, `astream_resume(...)` | The awaited and streamed forms of `resume`. |
+| `on(event, fn)` | Observe `stage_start(name, input)`, `stage_end(name, output)` and `paused(info)`. Returns a subscription. |
+
+- `start`: the name of the stage to begin at; it receives `state`.
+- `abort`: an event; when set, the running agent stops, no further stage starts and the
+  run raises `asyncio.CancelledError`.
+- `result`: the last output of the most recent `astream` or `arun`.
+- `paused`: `None`, or `{"stage", "call_id", "name", "prompt", "data"}` while a stage's
+  agent is waiting for a person.
+
+**An agent stage** is asked the incoming state: text as it is, a Pydantic object or any
+other value as JSON. It passes on its final-answer object when it ended through
+[`FinalAnswer`](extensions.md#finalanswer), otherwise its message.
+
+**With the journal on**, all stages share one `run_id`, every entry carries `stage`, and
+`stage_start` (`input`) and `stage_end` (`output`) entries are written.
+
+See [Chain agents into a pipeline](/docs/agents/chain-agents).
 
 ## ThreadScheduler
 
